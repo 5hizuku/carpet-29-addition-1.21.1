@@ -1,6 +1,7 @@
 package Carpet29Addition.commands;
 
 import Carpet29Addition.commands.validators.Requires;
+import Carpet29Addition.helpers.ContainerCounterHelper;
 import Carpet29Addition.helpers.ContainerScanner;
 import Carpet29Addition.network.registration.LitematicaSelectionArea;
 import Carpet29Addition.utils.CommandRegistrar;
@@ -32,7 +33,9 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
+//? if >= 26.1{
+/*import net.minecraft.world.item.ItemStackTemplate;
+*///?}
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.Level;
 
@@ -223,7 +226,12 @@ public class BulkItemCounterCommands implements CommandRegistrar
                         Item item = e.getKey();
                         MutableComponent itemName = Component.translatable(item.getDescriptionId());
                         Style itemStyle = itemName.getStyle();
-                        TextColor color = guessColor(item, source.getLevel());
+                        TextColor color;
+                        //? if < 26.1{
+                        color = guessColor(item, source.registryAccess());
+                        //?}else{
+                        /*color = guessColor(item, source.getLevel());
+                        *///?}
                         itemName.setStyle((color != null) ? itemStyle.withColor(color) : itemStyle.withItalic(true));
                         long count = e.getLongValue();
                         return Messenger.c("g - ", itemName, "g : ", "wb " + count);
@@ -269,20 +277,30 @@ public class BulkItemCounterCommands implements CommandRegistrar
     //是盒子就把盒子内的物品数量和物品种类累加到 counter 里（counter 由调用方传入，方法本身不存状态）
     public static void countItemInBoxItem(ItemStack stack, Object2LongMap<Item> counter)
     {
-        if(!stack.is(ItemTags.SHULKER_BOXES)) {return;}
+        if(!ContainerCounterHelper.isShulkerBox(stack)) {return;}
         //直接读 CONTAINER 组件并遍历非空槽位：不再 new SimpleContainer、不再整份拷贝
         ItemContainerContents contents = getBoxContents(stack);
-        for (ItemStackTemplate template : contents.nonEmptyItems())
+        //? if < 26.1{
+        contents.nonEmptyStream().forEach(boxStack ->
+        {
+            Item item = boxStack.getItem();//获取物品类型
+            //给对应物品累加数量，依旧照搬地毯的漏斗计数器添加物品的写法
+            counter.put(item, counter.getLong(item) + boxStack.getCount());
+        });
+        //?}else{
+        /*for (ItemStackTemplate template : contents.nonEmptyItems())
         {
             Item item = template.item().value();//获取物品类型
             //给对应物品累加数量，依旧照搬地毯的漏斗计数器添加物品的写法
             counter.put(item, counter.getLong(item) + template.count());
         }
+        *///?}
     }
     public static void countItemInContainer(Container container, boolean shulker, Object2LongMap<Item> counter)
     {
-        for(ItemStack slot : container)
+        for(int i = 0; i < container.getContainerSize(); i++)
         {
+            ItemStack slot = container.getItem(i);
             if(slot.isEmpty()) continue;
             if(!shulker)//默认还要计算容器内的所有物品
             {

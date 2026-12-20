@@ -14,7 +14,11 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
+//? if < 26.1{
+import net.minecraft.resources.ResourceLocation;
+//?}else{
+/*import net.minecraft.resources.Identifier;
+*///?}
 import net.minecraft.server.level.ServerPlayer;
 
 import org.jspecify.annotations.NonNull;
@@ -23,6 +27,18 @@ import org.jspecify.annotations.NonNull;
 //实现 NetworkRegistrar后由NetworkLoader自动扫描注册，不用再手动调用 register()
 public class LitematicaSelectionArea implements NetworkRegistrar
 {
+    //? if < 26.1{
+    private static ResourceLocation payloadId(String path)
+    {
+        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+    }
+    //?}else{
+    /*private static Identifier payloadId(String path)
+    {
+        return Identifier.fromNamespaceAndPath(MOD_ID, path);
+    }
+    *///?}
+
     public static final String MOD_ID ="carpet-29-addition";//引入模组名，用于下面和包名拼一起防止包名重名
     public record PosPairPayload(String action, BlockPos pos1, BlockPos pos2) implements CustomPacketPayload
     {
@@ -52,11 +68,11 @@ public class LitematicaSelectionArea implements NetworkRegistrar
 
     //客户端→服务端的网络包，传投影选区的两个角点坐标，名字叫carpet-29-addition:pos_pair
     public static final CustomPacketPayload.Type<PosPairPayload> POS_PAIR
-            = new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(MOD_ID, "pos_pair"));
+            = new CustomPacketPayload.Type<>(payloadId("pos_pair"));
 
     //服务端→客户端的网络包，请求客户端上报选区，名字叫carpet-29-addition:request_pos
     public static final CustomPacketPayload.Type<RequestPosPayload> REQUEST_POS
-            = new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(MOD_ID, "request_pos"));
+            = new CustomPacketPayload.Type<>(payloadId("request_pos"));
 
     //空包
     //通知客户端把坐标发过来
@@ -78,8 +94,13 @@ public class LitematicaSelectionArea implements NetworkRegistrar
     @Override
     public void registerPayloads()
     {
-        PayloadTypeRegistry.serverboundPlay().register(POS_PAIR, PosPairPayload.CODEC);
+        //? if < 26.1{
+        PayloadTypeRegistry.playC2S().register(POS_PAIR, PosPairPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(REQUEST_POS, RequestPosPayload.CODEC);
+        //?}else{
+        /*PayloadTypeRegistry.serverboundPlay().register(POS_PAIR, PosPairPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(REQUEST_POS, RequestPosPayload.CODEC);
+        *///?}
     }
 
     //服务端接收器：客户端把投影选区的两个角点发回来后，交给指令类继续算容量

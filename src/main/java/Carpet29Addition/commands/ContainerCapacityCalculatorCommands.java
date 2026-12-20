@@ -13,6 +13,7 @@ import static com.mojang.brigadier.arguments.IntegerArgumentType.integer;
 /*import static net.minecraft.commands.arguments.IntegerArgument.integer;
 *///?}
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 
@@ -22,11 +23,15 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
+import net.minecraft.commands.arguments.item.ItemArgument;
+import net.minecraft.commands.arguments.item.ItemInput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
 
@@ -61,13 +66,14 @@ import static net.minecraft.commands.SharedSuggestionProvider.suggest;
 *   指令：
 *     非盒模式：/containerCapacityCalculator <from> <to> ?<stack_size> -> 计算当前范围容器内能装多少散装物品
 *     潜影盒模式：/containerCapacityCalculator <from> <to> ?<stack_size> shulker-> 计算当前范围容器内能装多少盒装物品
+*     物品模式：/containerCapacityCalculator <from> <to> item <item> ?shulker -> 按物品最大堆叠数计算，并折合潜影盒数量
 *     无stack_size则默认64堆叠的物品
 *     输入litematica自动将两个角点构成的区域替换成投影的选区
 * */
 public class ContainerCapacityCalculatorCommands implements CommandRegistrar
 {
     @Override
-    public void register(CommandDispatcher<CommandSourceStack> dispatcher)
+    public void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context)
     {
         LiteralArgumentBuilder<CommandSourceStack> containerCapacityCalculatorCommand = literal("containerCapacityCalculator")
                 .requires(Requires.booleanRulesAndOps(() -> RegistrationRules.containerCapacityCalculator));
@@ -77,10 +83,31 @@ public class ContainerCapacityCalculatorCommands implements CommandRegistrar
                         argument("from", BlockPosArgument.blockPos())//角点1
                                 .then(
                                         argument("to", BlockPosArgument.blockPos())//角点2
+                                                //物品模式：/containerCapacityCalculator <from> <to> item <item> ?shulker
+                                                .then(literal("item")
+                                                        .then(itemArgument(context)
+                                                                .executes(c ->
+                                                                        getCapacityByItem(
+                                                                                c.getSource(),
+                                                                                BlockPosArgument.getLoadedBlockPos(c, "from"),
+                                                                                BlockPosArgument.getLoadedBlockPos(c, "to"),
+                                                                                c.getArgument("item", ItemInput.class).getItem(),
+                                                                                false //潜影盒模式为否
+                                                                        ))
+                                                                .then(literal("shulker").executes(c ->
+                                                                        getCapacityByItem(
+                                                                                c.getSource(),
+                                                                                BlockPosArgument.getLoadedBlockPos(c, "from"),
+                                                                                BlockPosArgument.getLoadedBlockPos(c, "to"),
+                                                                                c.getArgument("item", ItemInput.class).getItem(),
+                                                                                true //潜影盒模式为是
+                                                                        )))
+                                                        )
+                                                )
                                                 .then(argument("stack_size", integer())//堆叠数量
                                                            .suggests(
                                                                    //? if < 26.4{
-                                                                   (_, suggestionsBuilder)
+                                                                   (ctx, suggestionsBuilder)
                                                                     -> suggest(Arrays.stream(new String[]{"1", "16", "64"}), suggestionsBuilder)//只建议，验证得在execute中
                                                                     //?}else{
                                                                    /*suggestLiteral("1", "16", "64")
@@ -132,6 +159,23 @@ public class ContainerCapacityCalculatorCommands implements CommandRegistrar
                     .then
                             (
                                     literal("litematica")
+                                            //投影 + 物品模式：/containerCapacityCalculator litematica item <item> ?shulker
+                                            .then(literal("item")
+                                                    .then(itemArgument(context)
+                                                            .executes(c ->
+                                                                    getCapacityLitematicaArea(
+                                                                            c.getSource(),
+                                                                            c.getArgument("item", ItemInput.class).getItem(),
+                                                                            false //潜影盒模式为否
+                                                                    ))
+                                                            .then(literal("shulker").executes(c ->
+                                                                    getCapacityLitematicaArea(
+                                                                            c.getSource(),
+                                                                            c.getArgument("item", ItemInput.class).getItem(),
+                                                                            true //潜影盒模式为是
+                                                                    )))
+                                                    )
+                                            )
                                             .executes(c
                                                     -> getCapacityLitematicaArea(c.getSource(), 64, false) //潜影盒模式为否
                                             )
@@ -141,7 +185,7 @@ public class ContainerCapacityCalculatorCommands implements CommandRegistrar
                                             .then(argument("stack_size", integer())//堆叠数量
                                                     .suggests(
                                                             //? if < 26.4{
-                                                            (_, suggestionsBuilder)
+                                                            (ctx, suggestionsBuilder)
                                                             -> suggest(Arrays.stream(new String[]{"1", "16", "64"}), suggestionsBuilder)//只建议，验证得在execute中
                                                             //?}else{
                                                             /*suggestLiteral("1", "16", "64")
@@ -159,7 +203,17 @@ public class ContainerCapacityCalculatorCommands implements CommandRegistrar
     }
 
     @Override
-    public void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context){}
+    public void register(CommandDispatcher<CommandSourceStack> dispatcher){}
+
+    //物品参数节点：1.21.11~26.3 需要传入 CommandBuildContext，26.4+ 改为无参
+    private static RequiredArgumentBuilder<CommandSourceStack, ItemInput> itemArgument(CommandBuildContext context)
+    {
+        //? if < 26.4{
+        return argument("item", ItemArgument.item(context));
+        //?}else{
+        /*return argument("item", ItemArgument.item());
+        *///?}
+    }
 
     private static final Set<Integer> legalStackSize = Set.of(1, 16, 64);//合法的堆叠数量
     private static final SimpleCommandExceptionType illegalStackSizeException = new SimpleCommandExceptionType(Component.literal("堆叠数量只能是1、16、64！"));
@@ -190,10 +244,24 @@ public class ContainerCapacityCalculatorCommands implements CommandRegistrar
         if (scanResult.areaTooLarge()) throw ContainerScanner.AREA_TOO_LARGE.create();
         return new InventorySize(slots[0], scanResult.skippedChunks());
     }
+
+    //物品模式：按物品的最大堆叠数计算容量（散货模式）
+    public int getCapacityByItem(CommandSourceStack source, BlockPos posFrom, BlockPos posTo, Item item, boolean shulker) throws CommandSyntaxException
+    {
+        int stackSize = new ItemStack(item).getMaxStackSize();//该物品的最大堆叠数量
+        return getCapacity(source, posFrom, posTo, stackSize, shulker, item);
+    }
+
     //指令方法，计算范围内所有容器的容量总和，考虑堆叠数量和是否为潜影盒模式
     public int getCapacity(CommandSourceStack source, BlockPos posFrom, BlockPos posTo, int stackSize, boolean shulker) throws CommandSyntaxException
     {
-        stackSizeValidator(stackSize);
+        return getCapacity(source, posFrom, posTo, stackSize, shulker, null);
+    }
+
+    //item 不为 null 时表示物品模式：结果追加潜影盒折合（满盒数 + 余量）
+    public int getCapacity(CommandSourceStack source, BlockPos posFrom, BlockPos posTo, int stackSize, boolean shulker, Item item) throws CommandSyntaxException
+    {
+        if (item == null) stackSizeValidator(stackSize);//物品模式的堆叠数由物品决定，无需校验
         InventorySize inventorySize = getTotalInventorySize(source, posFrom, posTo, shulker);
         long totalCapacity = (long) inventorySize.slots()
                             * stackSize
@@ -213,6 +281,18 @@ public class ContainerCapacityCalculatorCommands implements CommandRegistrar
                     MutableComponent message = Component.literal("范围内所有容器的容量总和为").withStyle(ChatFormatting.WHITE)
                             .append(Component.literal(String.valueOf(totalCapacity)).withStyle(ChatFormatting.GOLD))
                             .append(Component.literal("（" + stackSize + "）").withStyle(ChatFormatting.GOLD));
+                    //物品模式：追加折合的潜影盒数量（每盒 27 格，每格 stackSize 个）
+                    if (item != null)
+                    {
+                        long perBox = (long) ShulkerBoxBlockEntity.CONTAINER_SIZE * stackSize;
+                        long fullBoxes = totalCapacity / perBox;
+                        long remainder = totalCapacity % perBox;
+                        message.append
+                                (
+                                        Component.literal("，折合" + fullBoxes + "个满潜影盒" + (remainder > 0 ? "又" + remainder + "个" : ""))
+                                                .withStyle(ChatFormatting.GOLD)
+                                );
+                    }
                     //有未加载区块时结果偏小，追加提示
                     if (inventorySize.skippedChunks() > 0)
                     {
@@ -229,7 +309,19 @@ public class ContainerCapacityCalculatorCommands implements CommandRegistrar
     }
     public int getCapacityLitematicaArea(CommandSourceStack source, int stackSize, boolean shulker) throws CommandSyntaxException
     {
-        stackSizeValidator(stackSize);
+        return getCapacityLitematicaArea(source, stackSize, shulker, null);
+    }
+
+    //投影 + 物品模式
+    public int getCapacityLitematicaArea(CommandSourceStack source, Item item, boolean shulker) throws CommandSyntaxException
+    {
+        return getCapacityLitematicaArea(source, new ItemStack(item).getMaxStackSize(), shulker, item);
+    }
+
+    //item 不为 null 时表示物品模式
+    private int getCapacityLitematicaArea(CommandSourceStack source, int stackSize, boolean shulker, Item item) throws CommandSyntaxException
+    {
+        if (item == null) stackSizeValidator(stackSize);
         ServerPlayer player = source.getPlayerOrException();
         if(!ServerPlayNetworking.canSend(player, LitematicaSelectionArea.REQUEST_POS))
         {
@@ -245,6 +337,7 @@ public class ContainerCapacityCalculatorCommands implements CommandRegistrar
                 (
                         stackSize,
                         shulker,
+                        item,
                         player.level().dimension(),
                         now + REQUEST_TIMEOUT_TICKS
                 ));//.put()是直接替换value
@@ -254,13 +347,13 @@ public class ContainerCapacityCalculatorCommands implements CommandRegistrar
     //把指令的参数存好，等客户端发回来再计算。
     //维度：玩家在“发包”和“回包”之间换了维度的话，旧坐标算到新维度里结果是错的，要拒绝。
     //过期 tick：玩家发包后直接退出游戏，条目会留在 map 里；下次任何人回包时顺手清掉过期的（惰性 GC）。
-    public record Pending(int stackSize, boolean shulker, ResourceKey<Level> dimension, long expireTick) {}
+    public record Pending(int stackSize, boolean shulker, Item item, ResourceKey<Level> dimension, long expireTick) {}
     //指令的参数区分玩家
     public static final Map<UUID, Pending> PENDING = new HashMap<>();
     //投影选区是客户端本地读取、立刻回包，600 tick（30 秒）已经非常宽松
     private static final long REQUEST_TIMEOUT_TICKS = 600L;
     //由LitematicaSelectionArea#registerServerReceivers回调：客户端把投影选区的角点发回来了，
-    //取出指令发包时暂存在PENDING里的参数（stackSize和shulker），完成容量计算
+    //取出指令发包时暂存在PENDING里的参数（stackSize、shulker和item），完成容量计算
     public static void finishCapacityCalc(ServerPlayer player, BlockPos pos1, BlockPos pos2) throws CommandSyntaxException
     {
         long now = player.level().getGameTime();
@@ -287,7 +380,8 @@ public class ContainerCapacityCalculatorCommands implements CommandRegistrar
                         pos1,
                         pos2,
                         pending.stackSize(),
-                        pending.shulker()
+                        pending.shulker(),
+                        pending.item()
                 );
     }
 }

@@ -1,6 +1,15 @@
 plugins {
-    id 'net.fabricmc.fabric-loom' version '1.19-SNAPSHOT'
+    // 26.x 起 MC 不再混淆，使用新版 non-obfuscated Loom；1.21.x 等旧版本使用经典 fabric-loom（支持重映射）
+    id 'fabric-loom' version '1.19-SNAPSHOT' apply false
+    id 'net.fabricmc.fabric-loom' version '1.19-SNAPSHOT' apply false
     id 'maven-publish'
+}
+
+def mcVer = sc.current.version
+if (mcVer.startsWith('26.')) {
+    apply plugin: 'net.fabricmc.fabric-loom'
+} else {
+    apply plugin: 'fabric-loom'
 }
 
 version = "${property('mod_version')}+${sc.current.version}"
@@ -12,7 +21,6 @@ base {
 
 // === Stonecutter 不预处理资源文件，配置阶段生成条件处理后的 access widener ===
 // Loom 在配置阶段需要 access widener 来拓宽方法访问权限（compileJava 在 processResources 之前）
-def mcVer = sc.current.version
 
 // 把 ">= 26.2<26.4" 之类的链式条件解析成布尔值。
 // 注意：标记行本身的写法要宽容——stonecutter 允许 "//? if"、"//?if"、"//? if >= 26.2"（操作符后有空格）、
@@ -123,13 +131,28 @@ repositories {
 
 dependencies {
     // To change the versions see the gradle.properties file
+    // 1.21.x 等混淆版本需要官方 Mojang 映射；26.x 起已不再混淆，无需映射
+    if (!mcVer.startsWith('26.')) {
+        mappings loom.officialMojangMappings()
+        // 经典 Loom 不会自动把 Mixin / MixinExtras 放进编译类路径；版本取自 Fabric Loader 0.17.2 的 1.21.1 运行时清单
+        compileOnly "net.fabricmc:sponge-mixin:0.16.3+mixin.0.8.7"
+        compileOnly "io.github.llamalad7:mixinextras-fabric:0.5.0"
+        compileOnly "org.jspecify:jspecify:1.0.0"
+    }
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-    implementation "carpet:fabric-carpet:${project.carpet_version}"
-
-    compileOnly "fi.dy.masa.litematica:litematica-fabric-${project.litematica_version}"
-    compileOnly "fi.dy.masa.malilib:malilib-fabric-${project.malilib_version}"
+    if (!mcVer.startsWith('26.')) {
+        // 1.21.x 是混淆版本：Fabric API、Carpet、投影等模组 jar 使用 intermediary 名，需要 Loom 重映射到 named
+        modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+        modImplementation "carpet:fabric-carpet:${project.carpet_version}"
+        modCompileOnly "fi.dy.masa.litematica:litematica-fabric-${project.litematica_version}"
+        modCompileOnly "fi.dy.masa.malilib:malilib-fabric-${project.malilib_version}"
+    } else {
+        implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+        implementation "carpet:fabric-carpet:${project.carpet_version}"
+        compileOnly "fi.dy.masa.litematica:litematica-fabric-${project.litematica_version}"
+        compileOnly "fi.dy.masa.malilib:malilib-fabric-${project.malilib_version}"
+    }
 }
 
 processResources {
@@ -175,6 +198,17 @@ tasks.named('processResources').configure {
     }
 }
 
+// 客户端资源由独立的 processClientResources 任务复制，同样需要做一次条件注释清理
+tasks.matching { it.name == 'processClientResources' }.configureEach {
+    doLast {
+        fileTree("${buildDir}/resources/client") { include "*.mixins.json" }.each { File f ->
+            if (f.text.contains("//?")) {
+                f.text = processConditionalComments(f, mcVer).replaceAll(/,(\s*[\]}])/, '$1')
+            }
+        }
+    }
+}
+
 def ideResourceCopies = [
         ["build/resources/main", "build/classes/java/main"],
         ["build/resources/client", "build/classes/java/client"],
@@ -203,7 +237,7 @@ tasks.matching { it.name == "jar" || it.name == "sourcesJar" }.configureEach {
     dependsOn "syncIdeResources"
 }
 
-def targetJavaVersion = 25
+def targetJavaVersion = mcVer.startsWith('26.') ? 25 : 21
 tasks.withType(JavaCompile).configureEach
 {
     // ensure that the encoding is set to UTF-8, no matter what the system default is

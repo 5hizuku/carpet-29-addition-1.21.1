@@ -6,6 +6,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -51,9 +52,17 @@ public class AxeRemoveWaxFromSignMixin
             serverLevel.playSound(null, signBlockEntity.getBlockPos(), signBlockEntity.getSignInteractionFailedSoundEvent(), SoundSource.BLOCKS);
             if(axeRemoveWaxFromSignConsumesDurability)//默认不会消耗耐久，由规则控制是否消耗耐久
             {//用斧头刮个蜡能耗啥耐久啊我靠
-                itemStack.hurtAndBreak(1, player, hand);
+                //? if < 26.1{
+                itemStack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
+                //?}else{
+                /*itemStack.hurtAndBreak(1, player, hand);
+                *///?}
             }
-            cir.setReturnValue(InteractionResult.SUCCESS_SERVER);
+            //? if < 26.1{
+            cir.setReturnValue(InteractionResult.SUCCESS);
+            //?}else{
+            /*cir.setReturnValue(InteractionResult.SUCCESS_SERVER);
+            *///?}
         }
     }
 }

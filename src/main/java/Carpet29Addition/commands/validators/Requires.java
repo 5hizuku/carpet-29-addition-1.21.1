@@ -3,7 +3,9 @@ package Carpet29Addition.commands.validators;
 //? if >=26.4{
 /*import carpet.utils.CommandHelper;
 *///?}else{
-import net.minecraft.server.permissions.Permissions;
+//? if >= 26.1{
+/*import net.minecraft.server.permissions.Permissions;
+*///?}
 //?}
 import net.minecraft.commands.CommandSourceStack;
 
@@ -25,7 +27,7 @@ public class Requires
                         CommandHelper.commandPermission(() -> "ops")
                 );
         *///?}else{
-        return c -> rule.getAsBoolean() && c.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
+        return c -> rule.getAsBoolean() && hasOpsPermission(c);
         //?}
 
     }
@@ -35,8 +37,7 @@ public class Requires
         //? if >= 26.4{
         /*return CommandHelper.andRequirements(CommandHelper.requireCondition(rule1),CommandHelper.andRequirements(CommandHelper.requireCondition(rule2), CommandHelper.commandPermission(() -> "ops")));
         *///?}else{
-        return c -> rule1.getAsBoolean() && rule2.getAsBoolean()
-                && c.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
+        return c -> rule1.getAsBoolean() && rule2.getAsBoolean() && hasOpsPermission(c);
         //?}
     }
     //单boolean规则
@@ -67,7 +68,7 @@ public class Requires
         //? if >= 26.4{
         /*return CommandHelper.commandPermission(() -> "ops");
         *///?}else{
-        return c -> c.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
+        return Requires::hasOpsPermission;
         //?}
     }
     /**
@@ -87,5 +88,15 @@ public class Requires
     {
         ServerPlayer player = source.getPlayer();
         return player != null && player.isCreative();
+    }
+
+    //权限等级 2（gamemaster / op）判断：1.21.x 使用 hasPermission(int)，26.x 使用权限注册表
+    private static boolean hasOpsPermission(CommandSourceStack source)
+    {
+        //? if < 26.1{
+        return source.hasPermission(2);
+        //?}else{
+        /*return source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
+        *///?}
     }
 }

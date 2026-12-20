@@ -11,8 +11,7 @@
   "carpet.rule.piglinTradeEfficiencyCalculator.desc": "Calculate the total efficiency and the transaction efficiency of various items based on the number of piglins",
   //Container item alarm
   "carpet.rule.itemAlarmForContainer.name": "Item Alarm for Container",
-  "carpet.rule.itemAlarmForContainer.desc": "Alarm when items that should not be put in the container or the number of items reaches a certain condition",
-  "carpet.rule.itemAlarmForContainer.extra.0": "The code is incomplete, use with caution",
+  "carpet.rule.itemAlarmForContainer.desc": "Alarm when items that should not be put in the container or the number of items reaches a certain condition; stop to turn off, list to view status",
   //Box loader amount calculator
   "carpet.rule.boxLoaderAmountCalculator.name": "Box Loader Amount Calculator",
   "carpet.rule.boxLoaderAmountCalculator.desc": "Calculate the number of (full-speed) box loaders based on the input efficiency",
@@ -38,7 +37,7 @@
   "carpet.rule.snowGolemImmuneMelting.extra.0": "Snow golems won't melt accidentally anymore XD",
   //Container capacity calculator
   "carpet.rule.containerCapacityCalculator.name": "Container Capacity Calculator",
-  "carpet.rule.containerCapacityCalculator.desc": "Two corner points define a region, and then calculate the total capacity of containers within the region",
+  "carpet.rule.containerCapacityCalculator.desc": "Two corner points define a region, and then calculate the total capacity of containers within the region; supports calculating by an item's max stack size with shulker box conversion",
   //TNT cannot be ignited by other TNT
   "carpet.rule.tntImmuneToOtherTntIgnition.name": "TNT Not Ignited by Other TNT",
   "carpet.rule.tntImmuneToOtherTntIgnition.desc": "TNT can't ignite other TNT, but still can be destroyed by other TNT",
@@ -73,7 +72,7 @@
   "carpet.rule.bulkItemCounter.desc": "Specifies a region and counts how many items are in the containers within that region",
   //Hopper speed speedometer
   "carpet.rule.hopperSpeedSpeedometer.name": "Hopper Speed Speedometer",
-  "carpet.rule.hopperSpeedSpeedometer.desc": "Measures the average hopper speed multiplier of farm",
+  "carpet.rule.hopperSpeedSpeedometer.desc": "Measures the average hopper speed multiplier of farm, multiple slots supported",
   //Axe removes wax from sign
   "carpet.rule.axeRemoveWaxFromSign.name": "Axe Removes Wax From Sign",
   "carpet.rule.axeRemoveWaxFromSign.desc": "Right-clicking a sign with an axe removes the wax from it",

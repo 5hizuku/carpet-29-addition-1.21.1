@@ -1,5 +1,5 @@
 //? if >=26.2 <26.4{
-package Carpet29Addition.mixins;
+/*package Carpet29Addition.mixins;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -47,4 +47,4 @@ public class DispenserFlintAndSteelFailKeepDurabilityMixin extends OptionalDispe
         }
     }
 }
-//?}
+*///?}

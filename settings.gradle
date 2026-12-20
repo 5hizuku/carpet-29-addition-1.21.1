@@ -13,7 +13,7 @@ stonecutter
             //noinspection GrDeprecatedAPIUsage, GroovyAssignabilityCheck
             create(settings.rootProject)
                     {
-                        versions '26.1','26.1.1','26.1.2','26.2','26.3','26.4'//  兼容所有26.x版本
-                        vcsVersion = '26.3'// IDE 开发时默认打开的版本
+                        versions '1.21.1'
+                        vcsVersion = '1.21.1'// IDE 开发时默认打开的版本
                     }
         }

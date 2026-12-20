@@ -1,9 +1,14 @@
 package Carpet29Addition.helpers;
 
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
+//? if >= 26.1{
+/*import net.minecraft.world.item.ItemStackTemplate;
+*///?}
 import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.level.block.ShulkerBoxBlock;
 import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
 
 /**
@@ -56,14 +61,32 @@ public class ContainerCounterHelper
     {
         int nonEmptySlots = 0;
         long totalCount = 0;
-        for (ItemStackTemplate template : contents.nonEmptyItems())
+        //? if < 26.1{
+        for (ItemStack stack : contents.nonEmptyStream().toList())
+        {
+            nonEmptySlots++;
+            totalCount += stack.getCount();
+        }
+        //?}else{
+        /*for (ItemStackTemplate template : contents.nonEmptyItems())
         {
             nonEmptySlots++;
             totalCount += template.count();
         }
+        *///?}
         if (nonEmptySlots == 0) return Fill.EMPTY;
         if (totalCount >= (long) BOX_MAX_STACK * BOX_SLOTS) return Fill.FULL;
         return Fill.PARTIAL;
+    }
+
+    /** 1.21.x 没有 ItemTags.SHULKER_BOXES，用方块类型判断；26.x 直接查标签 */
+    public static boolean isShulkerBox(ItemStack stack)
+    {
+        //? if < 26.1{
+        return stack.getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof ShulkerBoxBlock;
+        //?}else{
+        /*return stack.is(ItemTags.SHULKER_BOXES);
+        *///?}
     }
 
     /**
@@ -73,8 +96,15 @@ public class ContainerCounterHelper
      * （只记录被改动的组件），而不是生效后的完整组件表，所以极少数“显式写入默认值”的盒子
      * 可能被判成不同物品——正常游戏里不会遇到。
      */
-    public static boolean isSameItemAndComponents(ItemStackTemplate a, ItemStackTemplate b)
+    //? if < 26.1{
+    public static boolean isSameItemAndComponents(ItemStack a, ItemStack b)
+    {
+        return ItemStack.isSameItemSameComponents(a, b);
+    }
+    //?}else{
+    /*public static boolean isSameItemAndComponents(ItemStackTemplate a, ItemStackTemplate b)
     {
         return a.item().equals(b.item()) && a.components().equals(b.components());
     }
+    *///?}
 }

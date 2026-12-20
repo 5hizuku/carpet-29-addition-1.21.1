@@ -39,5 +39,13 @@ public class PhantomIgnorePlayerMixin
     }
     @Unique
     //判断玩家/假人是否为生存模式
-    private static boolean isSurvival(Player player) {return player.gameMode() == GameType.SURVIVAL;}
+    private static boolean isSurvival(Player player)
+    {
+        //? if < 26.1{
+        return player instanceof net.minecraft.server.level.ServerPlayer serverPlayer
+                && serverPlayer.gameMode.getGameModeForPlayer() == GameType.SURVIVAL;
+        //?}else{
+        /*return player.gameMode() == GameType.SURVIVAL;
+        *///?}
+    }
 }

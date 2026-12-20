@@ -15,8 +15,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.SignBlock;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 //? if >=26.3{
-import net.minecraft.world.level.block.entity.SignTextSlot;
-//?}
+/*import net.minecraft.world.level.block.entity.SignTextSlot;
+*///?}
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
@@ -53,30 +53,54 @@ public class GlowstoneLightUpSignsMixin implements SignApplicator
         if (((SignBlock) (Object) this).otherPlayerIsEditingSign(player, sign)) return;
         if(itemStack.is(Items.GLOWSTONE_DUST))
         {
+            boolean applied;
             //? if >=26.3{
-            SignTextSlot slot = sign.getSlotPlayerIsFacing(player);
-            if(this.canApplyToSign(sign.getText(slot), itemStack, player) && this.tryApplyToSign(serverLevel, sign, slot, itemStack, player))
+            /*SignTextSlot slot = sign.getSlotPlayerIsFacing(player);
+            applied = this.canApplyToSign(sign.getText(slot), itemStack, player) && this.tryApplyToSign(serverLevel, sign, slot, itemStack, player);
+            if (applied)
             {
-              //sign.updateText(text -> text.withGlowingText(true), slot);
-                // 上面这句让告示牌发光的语句在重写的tryApplyToSign里已经执行了，所以不用再加
-                // 不过再写一次也不会导致荧石多次消耗，只是一次右键变成发光状态两次
                 sign.executeClickCommandsIfPresent(serverLevel, player, pos, slot);
-            //?}else{
+            }
+            *///?}
+            //? if >=26.1 && <26.3{
             /*boolean isFrontText = sign.isFacingFrontText(player);
-            if (this.canApplyToSign(sign.getText(isFrontText), itemStack, player) && this.tryApplyToSign(serverLevel, sign, isFrontText, itemStack, player))
+            applied = this.canApplyToSign(sign.getText(isFrontText), itemStack, player) && this.tryApplyToSign(serverLevel, sign, isFrontText, itemStack, player);
+            if (applied)
             {
                 sign.executeClickCommandsIfPresent(serverLevel, player, pos, isFrontText);
+            }
             *///?}
+            //? if <26.1{
+            boolean isFrontText = sign.isFacingFrontText(player);
+            applied = this.canApplyToSign(sign.getText(isFrontText), player) && this.tryApplyToSign(serverLevel, sign, isFrontText, player);
+            if (applied)
+            {
+                sign.executeClickCommandsIfPresent(player, serverLevel, pos, isFrontText);
+            }
+            //?}
+            if (applied)
+            {
                 player.awardStat(Stats.ITEM_USED.get(itemStack.getItem()));
                 serverLevel.gameEvent(GameEvent.BLOCK_CHANGE, sign.getBlockPos(), GameEvent.Context.of(player, sign.getBlockState()));
                 itemStack.consume(1, player);
-                cir.setReturnValue(InteractionResult.SUCCESS_SERVER);
+                //? if <26.1{
+                cir.setReturnValue(InteractionResult.SUCCESS);
+                //?}else{
+                /*cir.setReturnValue(InteractionResult.SUCCESS_SERVER);
+                *///?}
             }
-            else cir.setReturnValue(InteractionResult.TRY_WITH_EMPTY_HAND);// ← 第二次点击的结果
+            else
+            {
+                //? if <26.1{
+                cir.setReturnValue(InteractionResult.PASS);
+                //?}else{
+                /*cir.setReturnValue(InteractionResult.TRY_WITH_EMPTY_HAND);// ← 第二次点击的结果
+                *///?}
+            }
         }
     }
-    //? if>=26.3{
-    @Override
+    //? if >=26.3{
+    /*@Override
     public boolean tryApplyToSign(@NonNull Level level, @NonNull SignBlockEntity sign, @NonNull SignTextSlot slot, @NonNull ItemStack item, @NonNull Player player)
     {
         if (sign.updateText(text -> text.withGlowingText(true), slot))
@@ -85,7 +109,8 @@ public class GlowstoneLightUpSignsMixin implements SignApplicator
             return true;
         } else return false;
     }
-    //?}else{
+    *///?}
+    //? if >=26.1 && <26.3{
     /*@Override
     public boolean tryApplyToSign(@NonNull Level level, @NonNull SignBlockEntity sign, boolean isFrontText, @NonNull ItemStack item, @NonNull Player player)
     {
@@ -96,4 +121,15 @@ public class GlowstoneLightUpSignsMixin implements SignApplicator
         } else return false;
     }
     *///?}
+    //? if <26.1{
+    @Override
+    public boolean tryApplyToSign(Level level, SignBlockEntity sign, boolean isFrontText, Player player)
+    {
+        if (sign.updateText((text) -> text.setHasGlowingText(true), isFrontText))
+        {
+            level.playSound(null, sign.getBlockPos(), SoundEvents.DYE_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
+            return true;
+        } else return false;
+    }
+    //?}
 }

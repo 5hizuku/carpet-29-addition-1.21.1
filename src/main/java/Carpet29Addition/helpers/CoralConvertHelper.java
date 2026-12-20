@@ -97,11 +97,11 @@ public class CoralConvertHelper
         if(newBlock == null){return false;} //没这句其余所有的空手右键功能都会失效，因为没有对应的转换方块
         //以新方块的默认状态为底，把原状态里的属性（WATERLOGGED、FACING等）尽量拿过来
         //? if >=26.3{
-        BlockState newState = newBlock.defaultBlockState().withPropertiesOf(state);
-        //?}
-        //? if < 26.3{
-        /*BlockState newState = newBlock.withPropertiesOf(state);
+        /*BlockState newState = newBlock.defaultBlockState().withPropertiesOf(state);
         *///?}
+        //? if < 26.3{
+        BlockState newState = newBlock.withPropertiesOf(state);
+        //?}
         level.setBlock(pos, newState, Block.UPDATE_CLIENTS); //只同步客户端，不引发邻居更新
         level.setBlocksDirty(pos, state, newState);
         //悬浮提示要用翻译键只能用HoverEvent.ShowText(Component)
@@ -109,27 +109,23 @@ public class CoralConvertHelper
                 .withStyle(Style.EMPTY
                         .withColor(ChatFormatting.DARK_RED)
                         .withBold(true)
-                        .withHoverEvent(new HoverEvent.ShowText
-                                (
+                        .withHoverEvent(showText(
                                         Component.translatable("Carpet29Addition.helpers.CoralConvert.translatable.tp")
                                                 .withStyle(ChatFormatting.WHITE)
                                 ))
-                        .withClickEvent(new ClickEvent.RunCommand
-                                (
+                        .withClickEvent(runCommand(
                                         "/tp " + pos.getX() + " " + (pos.getY()+1) + " " + pos.getZ()//跳转到上方，防止被挤走
                                 )));
         MutableComponent lookButton = Component.literal(" [look]")
                 .withStyle(Style.EMPTY
                         .withColor(ChatFormatting.DARK_RED)
                         .withBold(true)
-                        .withHoverEvent(new HoverEvent.ShowText
-                                (
+                        .withHoverEvent(showText(
                                         Component.translatable("Carpet29Addition.helpers.CoralConvert.translatable.look")
                                                 .withStyle(ChatFormatting.WHITE)
                                 ))
-                        .withClickEvent(new ClickEvent.RunCommand
-                                (
-                                        "/player"+ " " + player.getPlainTextName() + " " + "look" + " " + "at" + " " + (pos.getX()+0.5) + " " + (pos.getY()+0.5) + " " + (pos.getZ()+0.5)
+                        .withClickEvent(runCommand(
+                                        "/player"+ " " + playerName(player) + " " + "look" + " " + "at" + " " + (pos.getX()+0.5) + " " + (pos.getY()+0.5) + " " + (pos.getZ()+0.5)
                                 )));
         if(switchBetweenLiveAndDeadCoralsAlarm)
         {
@@ -153,5 +149,32 @@ public class CoralConvertHelper
             }
         }
         return true;
+    }
+    //悬浮文字：1.21.1 是 new HoverEvent(Action, value)，26.x 是 record 子类 HoverEvent.ShowText
+    private static HoverEvent showText(Component text)
+    {
+        //? if < 26.1{
+        return new HoverEvent(HoverEvent.Action.SHOW_TEXT, text);
+        //?}else{
+        /*return new HoverEvent.ShowText(text);
+        *///?}
+    }
+    //点击执行指令：1.21.1 是 new ClickEvent(Action, value)，26.x 是 record 子类 ClickEvent.RunCommand
+    private static ClickEvent runCommand(String command)
+    {
+        //? if < 26.1{
+        return new ClickEvent(ClickEvent.Action.RUN_COMMAND, command);
+        //?}else{
+        /*return new ClickEvent.RunCommand(command);
+        *///?}
+    }
+    //玩家名：1.21.1 只有 getScoreboardName()，26.x 有 getPlainTextName()
+    private static String playerName(Player player)
+    {
+        //? if < 26.1{
+        return player.getScoreboardName();
+        //?}else{
+        /*return player.getPlainTextName();
+        *///?}
     }
 }

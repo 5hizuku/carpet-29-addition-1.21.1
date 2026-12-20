@@ -2,7 +2,12 @@
   "required":true,
   "minVersion":"0.8",
   "package":"Carpet29Addition.mixins",
+  //? if >= 26.1{
   "compatibilityLevel":"JAVA_25",
+  //?}
+  //? if < 26.1{
+  "compatibilityLevel":"JAVA_21",
+  //?}
   "mixins":[
     "AxeRemoveWaxFromSignMixin",
     "BotGameModeMixin",

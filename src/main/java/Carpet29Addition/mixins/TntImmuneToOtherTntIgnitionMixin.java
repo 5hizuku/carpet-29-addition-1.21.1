@@ -4,6 +4,7 @@ import Carpet29Addition.RegistrationRules;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Explosion;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.TntBlock;
 import org.spongepowered.asm.mixin.Mixin;
@@ -19,7 +20,13 @@ public class TntImmuneToOtherTntIgnitionMixin extends Block
         super(properties);
     }
     @Inject(method = "wasExploded", at = @At("HEAD"), cancellable = true)
-    public void immuneTNT(ServerLevel level, BlockPos pos, Explosion explosion, CallbackInfo ci)
+    public void immuneTNT(
+            //? if < 26.1{
+            Level level,
+            //?}else{
+            /*ServerLevel level,
+            *///?}
+            BlockPos pos, Explosion explosion, CallbackInfo ci)
     {
         if (RegistrationRules.tntImmuneToOtherTntIgnition) ci.cancel();
     }

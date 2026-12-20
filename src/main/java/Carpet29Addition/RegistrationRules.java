@@ -112,9 +112,9 @@ public class RegistrationRules
 
     //安全的TNT硫方怪
     //? if >=26.2{
-    @Rule(categories = {"29", FEATURE})
+    /*@Rule(categories = {"29", FEATURE})
     public static boolean safeTntSulfurCube = false;
-    //?}
+    *///?}
     //诸葛连弩
     @Rule(categories = {"29", FEATURE})
     public static boolean ZhugeCrossbow = false;
@@ -157,9 +157,9 @@ public class RegistrationRules
 
     //发射器使用打火石失败不消耗耐久
     //? if >=26.2 <26.4{
-    @Rule(categories = {"29", BUGFIX})
+    /*@Rule(categories = {"29", BUGFIX})
     public static boolean dispenserFlintAndSteelFailKeepDurability = true;
-    //?}
+    *///?}
 
     //荧石粉点亮告示牌
     @Rule(categories = {"29", FEATURE})

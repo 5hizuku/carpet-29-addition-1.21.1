@@ -1,5 +1,5 @@
 //? if >=26.2{
-package Carpet29Addition.mixins;
+/*package Carpet29Addition.mixins;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 
@@ -16,4 +16,4 @@ public class SafeTntSulfurCubeMixin
     @ModifyExpressionValue(method = "hurtServer", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/damagesource/DamageSource;is(Lnet/minecraft/tags/TagKey;)Z"))
     private boolean safeHurtServer(boolean original) {return !safeTntSulfurCube && original;}
 }
-//?}
+*///?}

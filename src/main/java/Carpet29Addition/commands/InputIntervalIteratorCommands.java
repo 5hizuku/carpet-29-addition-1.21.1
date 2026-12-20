@@ -187,7 +187,7 @@ public class InputIntervalIteratorCommands implements CommandRegistrar
     private int broadcastProgress(CommandSourceStack source, String fakePlayerName)
     {
         if(!Requires.checkCreative(source)) { Messenger.m(source, "r 仅创造模式可用！"); return 0; }
-        ServerPlayer player = source.getServer().getPlayerList().getPlayer(fakePlayerName);//遍历状态挂在假人身上，所以要查的是假人，不是执行指令的玩家
+        ServerPlayer player = PlayerEntityType.getPlayer(source.getServer().getPlayerList(), fakePlayerName);//遍历状态挂在假人身上，所以要查的是假人，不是执行指令的玩家
         if(!PlayerEntityType.isPlayerEntityExist(source, fakePlayerName))return 0;
         if(!(player instanceof EntityPlayerMPFake))
         {
@@ -203,7 +203,7 @@ public class InputIntervalIteratorCommands implements CommandRegistrar
     private int stopIterator(CommandSourceStack source, String fakePlayerName)
     {
         if(!Requires.checkCreative(source)) { Messenger.m(source, "r 仅创造模式可用！"); return 0; }
-        ServerPlayer player = source.getServer().getPlayerList().getPlayer(fakePlayerName);
+        ServerPlayer player = PlayerEntityType.getPlayer(source.getServer().getPlayerList(), fakePlayerName);
         //判断目标是否存在
         if(!PlayerEntityType.isPlayerEntityExist(source, fakePlayerName))return 0;
         if(!(player instanceof EntityPlayerMPFake))
@@ -240,7 +240,7 @@ public class InputIntervalIteratorCommands implements CommandRegistrar
     public int iterateFakePlayerUse(CommandSourceStack source, String fakePlayerName, int beginInterval, int endInterval, int useTimes)
     {
         if(!Requires.checkCreative(source)) { Messenger.m(source, "r 仅创造模式可用！"); return 0; }
-        ServerPlayer fakePlayerEntity = source.getServer().getPlayerList().getPlayer(fakePlayerName);
+        ServerPlayer fakePlayerEntity = PlayerEntityType.getPlayer(source.getServer().getPlayerList(), fakePlayerName);
         //限制开始间隔必须小于结束间隔，否则没有意义（先判断遍历的间隔是否合法，这样在如果不合法了可以少创建一个变量）
         if(beginInterval > endInterval)
         {

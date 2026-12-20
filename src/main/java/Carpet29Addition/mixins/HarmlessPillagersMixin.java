@@ -5,8 +5,13 @@ import Carpet29Addition.RegistrationRules;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.monster.illager.AbstractIllager;
+//? if < 26.1{
+import net.minecraft.world.entity.monster.AbstractIllager;
+import net.minecraft.world.entity.monster.Pillager;
+//?}else{
+/*import net.minecraft.world.entity.monster.illager.AbstractIllager;
 import net.minecraft.world.entity.monster.illager.Pillager;
+*///?}
 import net.minecraft.world.level.Level;
 
 import org.spongepowered.asm.mixin.Mixin;

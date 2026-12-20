@@ -136,7 +136,12 @@ public abstract class HopperCounterCalculateBoxLoaderMixin implements HopperCoun
                     Item item = e.getKey();
                     MutableComponent itemName = Component.translatable(item.getDescriptionId());
                     Style itemStyle = itemName.getStyle();
-                    TextColor color = guessColor(item, server.overworld());
+                    TextColor color;
+                    //? if < 26.1{
+                    color = guessColor(item, server.registryAccess());
+                    //?}else{
+                    /*color = guessColor(item, server.overworld());
+                    *///?}
                     itemName.setStyle((color != null) ? itemStyle.withColor(color) : itemStyle.withItalic(true));
                     long count = e.getLongValue();
                     //这里输出什么，这里是漏斗计数器每个物品的名字、总数、效率条目的字符串格式

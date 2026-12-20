@@ -2,6 +2,10 @@
 # Carpet 29 Addition 
 ## 简介
 29的一些妙妙工具，尤其为储电添加了一些实用的工具
+
+> **1.21.1 移植版**：本仓库基于上游 [Cupperum29/carpet-29-addition](https://github.com/Cupperum29/carpet-29-addition) 的提交 `f986215`，适配 Minecraft 1.21.1（Fabric Loader 0.17.2 / Fabric API 0.116.12 / Carpet 1.21-1.4.147）。
+> 构建：`gradle :1.21.1:build`（或 `gradlew build`），产物位于 `versions/1.21.1/build/libs/`。
+
 ## 内容
 ### 指令
 - `/explainPermissionLevel` \
@@ -37,22 +41,23 @@
     - /piglin_trade_efficiency_calculator <猪灵数量> <物品> -> 单独输出单独输出指定物品的交易效率
   - 注意事项：1.21.6多了个失水恶魂，导致其他物品的期望发生了变化，本计算器进行了区分，因此支持1.21.6以后的版本
 - **容器进脏报警器（itemAlarmForContainer）**
-  - 分类：`29`、`储电`、`Scarpet脚本语言`、`实验性`
+  - 分类：`29`、`储电`、`创造`
   - 默认值：`关闭（false）`
-  - 脚本名：`item_alarm_for_container.sc`
-  - *注意事项：当前脚本代码不完整，没有关闭警报的功能，因此使用结束后一定要手动触发警报，否则不会关闭！*
-  - 功能：容器中的某个物品达到特定条件即触发报警
+  - 功能：容器中的某个物品达到特定条件即向设置者报警；警报触发或容器失效后自动结束
   - 指令：
-    - 黑名单模式：`/item_alarm_for_container blacklist <方块坐标> <物品>` -> 容器进入指定的物品即报警
-    - 白名单模式：`/item_alarm_for_container whitelist <方块坐标> <物品>` -> 容器进入非指定的物品即报警
+    - 黑名单模式：`/itemAlarmForContainer blacklist <方块坐标> <物品>` -> 容器进入指定的物品即报警
+    - 白名单模式：`/itemAlarmForContainer whitelist <方块坐标> <物品>` -> 容器进入非指定的物品即报警
     - 数量检测模式：容器中某个物品数量达到特定条件即报警
-      - 大于： `/item_alarm_for_container capacity <方块坐标> <物品> greater <数量>` -> 容器内指定物品总数大于指定数量即报警
-      - 小于：`/item_alarm_for_container capacity <方块坐标> <物品> less <数量>` -> 小于指定数量即报警
-      - 等于：`/item_alarm_for_container capacity <方块坐标> <物品> is <数量> ->` 等于指定数量即报警
-      - 不等于：`/item_alarm_for_container capacity <方块坐标> <物品> not <数量>` -> 不等于指定数量即报警
+      - 大于：`/itemAlarmForContainer greater <方块坐标> <物品> <数量>` -> 容器内指定物品总数大于指定数量即报警
+      - 小于：`/itemAlarmForContainer less <方块坐标> <物品> <数量>` -> 小于指定数量即报警
+      - 等于：`/itemAlarmForContainer equal <方块坐标> <物品> <数量>` -> 等于指定数量即报警
+      - 不等于：`/itemAlarmForContainer notEqual <方块坐标> <物品> <数量>` -> 不等于指定数量即报警
     - 检测周期
-      - 修改周期：`/item_alarm_for_container cycle <tick>` -> 将检测周期修改为指定值，单位gt
-      - 获取当前周期：`/item_alarm_for_container cycle` -> 获取当前检测周期
+      - 修改周期：`/itemAlarmForContainer cycle <tick>` -> 将检测周期修改为指定值，单位gt
+      - 获取当前周期：`/itemAlarmForContainer cycle` -> 获取当前检测周期
+    - 查看状态：`/itemAlarmForContainer list` -> 显示当前警报的坐标、模式、物品、阈值与周期
+    - 停止警报：`/itemAlarmForContainer stop` -> 立即停止并移除当前警报
+  - 注意：每个玩家同时只能设置一个警报，对同一玩家再次设置会覆盖旧警报
 - **打包机数量计算器（boxLoaderAmountCalculator）**
   - 分类：`29`、`储电`、`计算器`、`Scarpet脚本语言`
   - 默认值：`开启（true）`
@@ -105,7 +110,9 @@
   - 功能：计算指定范围内所有容器的容量总和
   - 指令：
     - `/containerCapacityCalculator <角点1> <角点2> ?<堆叠数量> ?shulker` -> 计算指定范围内的容器容量总和
-    - `/containerCapacityCalculator litematica ?<堆叠数量> ?shulker` -> 计算投影选框范围内容器容量总和\
+    - `/containerCapacityCalculator litematica ?<堆叠数量> ?shulker` -> 计算投影选框范围内容器容量总和
+    - `/containerCapacityCalculator <角点1> <角点2> item <物品> ?shulker` -> 按该物品的最大堆叠数计算容量，并追加折合的满潜影盒数量与余量
+    - `/containerCapacityCalculator litematica item <物品> ?shulker` -> 同上，范围取投影选区\
       有stack_size则按照指定堆叠数量的物品计算，默认堆叠数量为64\
       有shulker则计算能装多少盒装物品（由于无法盒套盒，因此不考虑盒子中的盒装物品），无则计算能装多少散货
 - **TNT不会被其他TNT引燃（tntImmuneToOtherTntIgnition）**
@@ -164,14 +171,16 @@
 - **漏斗速测速器（hopperSpeedSpeedometer）**
   - 分类：`29`、`储电`、`计算器`
   - 默认值：`开启（true）`
-  - 功能：测量机器的平均漏斗倍速（建议搭配命令方块使用）
+  - 功能：测量机器的平均漏斗倍速（建议搭配命令方块使用），支持 0~7 共 8 个槽位同时独立测量
   - 指令：
-    - `/hopperSpeed start <物品数量> <偏移量>` -> 开启漏斗速测速器（在机器启动时使用该指令）
+    - `/hopperSpeed start <槽位> <物品数量> ?<偏移量>` -> 开启指定槽位的测量（在机器启动时使用该指令）
+      - 槽位：0~7，不同槽位互不影响
       - 物品数量：机器要处理的物品的总数，可以通过`/counterContainers`获取
       - 偏移量：测量的偏移量，通常为机器处理完所有物品到机器完全停机的所需的游戏刻数，不填默认0，单位为gt
-    - `/hopperSpeed finish` -> 完成漏斗速测速器的测量，并得出机器的漏斗倍速（在机器处理完所有物品或完全停机时使用该指令）
-    - `/hopperSpeed stop` -> 立即终止当前正在进行的测量，不得出漏斗倍速
-  - 注意：全局共享一个数据，因此无法同时测量多个机器的漏斗倍速
+    - `/hopperSpeed finish <槽位>` -> 完成指定槽位的测量，并播报平均漏斗倍速、个/s、个/h（在机器处理完所有物品或完全停机时使用该指令）
+    - `/hopperSpeed stop <槽位>` -> 立即终止指定槽位的测量，不得出漏斗倍速
+    - `/hopperSpeed list` -> 列出所有正在进行的测量
+  - 注意：开始与完成需在同一维度；同一槽位需先 finish 或 stop 才能再次 start
 - **斧头告示牌去蜡（axeRemoveWaxFromSign）**
   - 分类：`29`、`特性`
   - 默认值：`关闭（false）`

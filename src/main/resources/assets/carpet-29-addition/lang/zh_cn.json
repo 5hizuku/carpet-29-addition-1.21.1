@@ -11,8 +11,7 @@
   "carpet.rule.piglinTradeEfficiencyCalculator.desc": "根据猪灵数量计算各种物品的交易效率以及总效率",
   //容器进脏报警
   "carpet.rule.itemAlarmForContainer.name": "容器进脏报警器",
-  "carpet.rule.itemAlarmForContainer.desc": "容器中进了不该进的物品或者物品的数量达到某个条件后报警",
-  "carpet.rule.itemAlarmForContainer.extra.0": "代码不完整，慎用",
+  "carpet.rule.itemAlarmForContainer.desc": "容器中进了不该进的物品或者物品的数量达到某个条件后报警，stop 停止、list 查看状态",
   //打包机数量计算器
   "carpet.rule.boxLoaderAmountCalculator.name": "打包机数量计算器",
   "carpet.rule.boxLoaderAmountCalculator.desc": "根据输入的效率计算（满速）打包机的数量",
@@ -38,7 +37,7 @@
   "carpet.rule.snowGolemImmuneMelting.extra.0": "妈妈我再也不怕雪傀儡突然暴毙了>=<",
   //容器容量计算器
   "carpet.rule.containerCapacityCalculator.name": "容器容量计算器",
-  "carpet.rule.containerCapacityCalculator.desc": "两个角点确定范围，计算范围内容器的容量总和",
+  "carpet.rule.containerCapacityCalculator.desc": "两个角点确定范围，计算范围内容器的容量总和；支持按物品最大堆叠数计算并折合潜影盒",
   //TNT不会被其他TNT引燃
   "carpet.rule.tntImmuneToOtherTntIgnition.name": "TNT不会被其他TNT引燃",
   "carpet.rule.tntImmuneToOtherTntIgnition.desc": "TNT不会引燃其他TNT,但是仍然会被炸没",
@@ -73,7 +72,7 @@
   "carpet.rule.bulkItemCounter.desc": "指定有一定范围，计算范围内容器内有多少物品",
   //漏斗速测速器
   "carpet.rule.hopperSpeedSpeedometer.name": "漏斗速测速器",
-  "carpet.rule.hopperSpeedSpeedometer.desc": "测量机器的平均漏斗倍速",
+  "carpet.rule.hopperSpeedSpeedometer.desc": "测量机器的平均漏斗倍速，支持多个槽位同时测量",
   //斧头告示牌去蜡
   "carpet.rule.axeRemoveWaxFromSign.name": "斧头告示牌去蜡",
   "carpet.rule.axeRemoveWaxFromSign.desc": "斧头右键可以去除告示牌上的蜡",
