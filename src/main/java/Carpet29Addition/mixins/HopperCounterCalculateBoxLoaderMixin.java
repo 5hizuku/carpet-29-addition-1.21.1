@@ -138,7 +138,7 @@ public abstract class HopperCounterCalculateBoxLoaderMixin implements HopperCoun
                     Style itemStyle = itemName.getStyle();
                     TextColor color;
                     //? if < 26.1{
-                    color = guessColor(item, server.registryAccess());
+                    color = guessColor(item, server.overworld());
                     //?}else{
                     /*color = guessColor(item, server.overworld());
                     *///?}

@@ -3,8 +3,8 @@
 ## 简介
 29的一些妙妙工具，尤其为储电添加了一些实用的工具
 
-> **1.21.1 移植版**：本仓库基于上游 [Cupperum29/carpet-29-addition](https://github.com/Cupperum29/carpet-29-addition) 的提交 `f986215`，适配 Minecraft 1.21.1（Fabric Loader 0.17.2 / Fabric API 0.116.12 / Carpet 1.21-1.4.147）。
-> 构建：`gradle :1.21.1:build`（或 `gradlew build`），产物位于 `versions/1.21.1/build/libs/`。
+> **1.21.4 移植版**：本仓库基于上游 [Cupperum29/carpet-29-addition](https://github.com/Cupperum29/carpet-29-addition) 的提交 `f986215`，适配 Minecraft 1.21.4（Fabric Loader 0.18.4 / Fabric API 0.119.4+1.21.4 / Carpet 1.21.4-1.4.161+v241203）。
+> 构建：`gradle :1.21.4:build`，产物位于 `versions/1.21.4/build/libs/`。
 
 ## 内容
 ### 指令

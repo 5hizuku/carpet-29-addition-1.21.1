@@ -20,6 +20,7 @@ import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.PlacementInfo;
 //? if >= 26.1{
 /*import net.minecraft.world.item.crafting.NormalCraftingRecipe;
 import net.minecraft.world.item.crafting.PlacementInfo;
@@ -94,7 +95,7 @@ public class GatedShapelessRecipe
                     //必填："building"/"redstone"/"equipment"/"misc"
                     CraftingBookCategory.CODEC.fieldOf("category").forGetter(GatedShapelessRecipe::category),
                     //可以不写，默认空串
-                    Codec.STRING.optionalFieldOf("group", "").forGetter(GatedShapelessRecipe::getGroup),
+                    Codec.STRING.optionalFieldOf("group", "").forGetter(GatedShapelessRecipe::group),
                     //产物 {"id": "...", "count": 9}
                     ItemStack.CODEC.fieldOf("result").forGetter(r -> r.result),
                     //材料列表
@@ -241,24 +242,13 @@ public class GatedShapelessRecipe
     public ItemStack assemble(@NonNull CraftingInput input, HolderLookup.Provider registries){return result.copy();}
 
     @Override
-    public ItemStack getResultItem(HolderLookup.Provider registries){return result.copy();}
-
-    @Override
-    public boolean canCraftInDimensions(int width, int height){return width * height >= ingredients.size();}
-
-    @Override
-    public @NonNull NonNullList<Ingredient> getIngredients()
-    {
-        NonNullList<Ingredient> list = NonNullList.create();
-        list.addAll(ingredients);
-        return list;
-    }
+    public @NonNull PlacementInfo placementInfo(){return PlacementInfo.create(ingredients);}
 
     @Override
     public @NonNull CraftingBookCategory category(){return category;}
 
     @Override
-    public @NonNull String getGroup(){return group;}
+    public @NonNull String group(){return group;}
 
     @Override
     public boolean showNotification(){return showNotification;}

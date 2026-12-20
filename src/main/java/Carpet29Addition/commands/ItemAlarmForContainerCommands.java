@@ -505,11 +505,11 @@ public class ItemAlarmForContainerCommands implements CommandRegistrar
         *///?}
     }
 
-    //按存储的物品 id 取 Item：1.21.1 是 get(...)，26.x 是 getValue(...)
+    //按存储的物品 id 取 Item：1.21.4 起 Registry#get 改为返回 Optional<Holder.Reference>，标量查询改用 getValue(...)
     private static Item alarmItem(Alarm alarm)
     {
         //? if < 26.1{
-        return BuiltInRegistries.ITEM.get(alarm.itemId);
+        return BuiltInRegistries.ITEM.getValue(alarm.itemId);
         //?}else{
         /*return BuiltInRegistries.ITEM.getValue(alarm.itemId);
         *///?}

@@ -145,8 +145,19 @@ dependencies {
         // 1.21.x 是混淆版本：Fabric API、Carpet、投影等模组 jar 使用 intermediary 名，需要 Loom 重映射到 named
         modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
         modImplementation "carpet:fabric-carpet:${project.carpet_version}"
-        modCompileOnly "fi.dy.masa.litematica:litematica-fabric-${project.litematica_version}"
-        modCompileOnly "fi.dy.masa.malilib:malilib-fabric-${project.malilib_version}"
+        // 投影 / malilib 的 1.21.4 指定版本（0.21.6）不在 masa maven 上，优先使用本地 jar 兜底
+        // 本地文件名可能带 "[投影]" 之类的前缀，按后缀匹配
+        def localModsDir = file("E:/shengdian/.minecraft/versions/1.21.4ForCXU/mods")
+        def localOrMaven = { String jarName, String coord ->
+            def localJar = localModsDir.exists()
+                    ? localModsDir.listFiles()?.find { it.isFile() && it.name.endsWith(jarName) }
+                    : null
+            return (mcVer == '1.21.4' && localJar != null) ? files(localJar) : coord
+        }
+        modCompileOnly localOrMaven("litematica-fabric-${project.litematica_version.replace(':', '-')}.jar",
+                "fi.dy.masa.litematica:litematica-fabric-${project.litematica_version}")
+        modCompileOnly localOrMaven("malilib-fabric-${project.malilib_version.replace(':', '-')}.jar",
+                "fi.dy.masa.malilib:malilib-fabric-${project.malilib_version}")
     } else {
         implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
         implementation "carpet:fabric-carpet:${project.carpet_version}"

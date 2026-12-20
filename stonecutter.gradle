@@ -2,7 +2,7 @@ plugins {
     id 'dev.kikugie.stonecutter'
 }
 
-stonecutter.active '1.21.1'   // 当前激活版本（切换版本时这行会被自动改写）
+stonecutter.active '1.21.4'   // 当前激活版本
 
 stonecutter.parameters {
     // 把版本号注入到源码中的 //$ name 标记

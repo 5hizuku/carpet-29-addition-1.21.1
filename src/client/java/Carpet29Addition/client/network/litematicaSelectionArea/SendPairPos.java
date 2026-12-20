@@ -50,14 +50,14 @@ public class SendPairPos implements ClientNetworkRegistrar
                                                         if (selection == null)
                                                         {
                                                             //投影无选区
-                                                            player.sendSystemMessage(Component.literal("当前没有选区！").withStyle(ChatFormatting.RED));
+                                                            player.displayClientMessage(Component.literal("当前没有选区！").withStyle(ChatFormatting.RED), false);
                                                             return;
                                                         }
                                                         Box box = selection.getSelectedSubRegionBox();
                                                         if (box == null)
                                                         {
                                                             //投影选区无效
-                                                            player.sendSystemMessage(Component.literal("当前选区无效！").withStyle(ChatFormatting.RED));
+                                                            player.displayClientMessage(Component.literal("当前选区无效！").withStyle(ChatFormatting.RED), false);
                                                             return;
                                                         }
                                                         BlockPos pos1 = box.getPos1();
@@ -65,7 +65,7 @@ public class SendPairPos implements ClientNetworkRegistrar
                                                         if (pos1 == null || pos2 == null)
                                                         {
                                                             //坐标未加载
-                                                            player.sendSystemMessage(Component.literal("当前选区无效！").withStyle(ChatFormatting.RED));
+                                                            player.displayClientMessage(Component.literal("当前选区无效！").withStyle(ChatFormatting.RED), false);
                                                             return;
                                                         }
                                                         ClientPlayNetworking.send(new LitematicaSelectionArea.PosPairPayload(payload.action(), pos1, pos2));

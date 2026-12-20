@@ -228,7 +228,7 @@ public class BulkItemCounterCommands implements CommandRegistrar
                         Style itemStyle = itemName.getStyle();
                         TextColor color;
                         //? if < 26.1{
-                        color = guessColor(item, source.registryAccess());
+                        color = guessColor(item, source.getLevel());
                         //?}else{
                         /*color = guessColor(item, source.getLevel());
                         *///?}
